@@ -102,6 +102,7 @@ from .row import Row
 from .row_email import RowEmail
 from .row_mapping import RowMapping
 from .schedule import Schedule
+from .search_response import SearchResponse
 from .search_result import SearchResult
 from .search_result_item import SearchResultItem
 from .sent_update_request import SentUpdateRequest

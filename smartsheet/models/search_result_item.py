@@ -33,6 +33,7 @@ class SearchResultItem:
 
         self.allowed_values = {
             "object_type": [
+                # Legacy lowercase values (v2.0 API via app-core)
                 "row",
                 "sheet",
                 "report",
@@ -43,6 +44,16 @@ class SearchResultItem:
                 "template",
                 "discussion",
                 "attachment",
+                # New UPPER_SNAKE_CASE values (v2.0 API via search-service)
+                "GRID_ROW",
+                "ATTACHMENT",
+                "SHEET",
+                "WORKSPACE",
+                "FORM",
+                "COLLECTION_TITLE",
+                "PORTFOLIO_TITLE",
+                "PROJECT_TITLE",
+                "SCENARIO_PLAN_TITLE",
             ],
             "parent_object_type": [
                 "workspace",
@@ -64,6 +75,15 @@ class SearchResultItem:
             accept=self.allowed_values["parent_object_type"]
         )
         self._text = String()
+        # Base fields added in the unified search-service response
+        self._workspace_id = String()
+        self._container_id = String()
+        self._modify_date_time = Number()
+        # Type-specific fields — only populated for certain objectType values
+        self._primary_column_cell_text = String()  # GRID_ROW only
+        self._attachment_source = String()          # ATTACHMENT only
+        self._attachment_description = String()     # ATTACHMENT only
+        self._is_template = Boolean()               # SHEET only
 
         if props:
             deserialize(self, props)
@@ -139,6 +159,66 @@ class SearchResultItem:
     @text.setter
     def text(self, value):
         self._text.value = value
+
+    @property
+    def workspace_id(self):
+        return self._workspace_id.value
+
+    @workspace_id.setter
+    def workspace_id(self, value):
+        self._workspace_id.value = value
+
+    @property
+    def container_id(self):
+        return self._container_id.value
+
+    @container_id.setter
+    def container_id(self, value):
+        self._container_id.value = value
+
+    @property
+    def modify_date_time(self):
+        return self._modify_date_time.value
+
+    @modify_date_time.setter
+    def modify_date_time(self, value):
+        self._modify_date_time.value = value
+
+    @property
+    def primary_column_cell_text(self):
+        """The primary-column cell value. Only populated for GRID_ROW results."""
+        return self._primary_column_cell_text.value
+
+    @primary_column_cell_text.setter
+    def primary_column_cell_text(self, value):
+        self._primary_column_cell_text.value = value
+
+    @property
+    def attachment_source(self):
+        """The object type the attachment belongs to. Only populated for ATTACHMENT results."""
+        return self._attachment_source.value
+
+    @attachment_source.setter
+    def attachment_source(self, value):
+        self._attachment_source.value = value
+
+    @property
+    def attachment_description(self):
+        """User-provided attachment description. Only populated for ATTACHMENT results."""
+        return self._attachment_description.value
+
+    @attachment_description.setter
+    def attachment_description(self, value):
+        self._attachment_description.value = value
+
+    @property
+    def is_template(self):
+        """True if this sheet result is a template. Only populated for SHEET results."""
+        return self._is_template.value
+
+    @is_template.setter
+    def is_template(self, value):
+        self._is_template.value = value
 
     def to_dict(self):
         return serialize(self)

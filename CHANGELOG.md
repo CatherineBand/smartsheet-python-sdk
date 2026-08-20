@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [x.x.x] - Unreleased
 
+### Added
+
+- `SearchObjectType` enum with all 9 search result types: `GRID_ROW`, `ATTACHMENT`, `SHEET`, `WORKSPACE`, `FORM`, `COLLECTION_TITLE`, `PORTFOLIO_TITLE`, `PROJECT_TITLE`, `SCENARIO_PLAN_TITLE`.
+- `SearchResponse` model for the unified search-service response (`search_results`, `total_count`, `workspaces`, `personal_workspace_id`). Both `Search.search()` and `Search.search_sheet()` now return `SearchResponse`.
+- New fields on `SearchResultItem` for type-specific metadata: `workspace_id`, `container_id`, `modify_date_time`, `primary_column_cell_text` (GRID_ROW), `attachment_source` (ATTACHMENT), `attachment_description` (ATTACHMENT), `is_template` (SHEET).
+
 ## [4.4.0] - 2026-08-12
 
 ### Added
