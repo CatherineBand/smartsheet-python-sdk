@@ -23,7 +23,7 @@ import logging
 from datetime import datetime
 
 from .util import fresh_operation
-from .models import Error, SearchResult
+from .models import Error, SearchResponse
 
 
 class Search:
@@ -37,32 +37,43 @@ class Search:
 
     def search(
         self, query, include=None, location=None, modified_since=None, scopes=None
-    ) -> Union[SearchResult, Error]:
-        """Search all Sheets the User can access for the specified text.
+    ) -> Union[SearchResponse, Error]:
+        """Search all content the user can access for the specified text.
+
+        Returns results across 9 object types. Use ``item.object_type`` to
+        distinguish them and access type-specific fields:
+
+        - ``GRID_ROW`` — row in a sheet; ``item.primary_column_cell_text``
+        - ``ATTACHMENT`` — file attachment; ``item.attachment_source``, ``item.attachment_description``
+        - ``SHEET`` — sheet or template; ``item.is_template``
+        - ``WORKSPACE`` — workspace
+        - ``FORM`` — form associated with a sheet
+        - ``COLLECTION_TITLE`` — collection
+        - ``PORTFOLIO_TITLE`` — portfolio
+        - ``PROJECT_TITLE`` — project
+        - ``SCENARIO_PLAN_TITLE`` — scenario plan
 
         Args:
             query (str): Text with which to perform the search.
-            include (str): when specified with a value of 'favoriteFlag',
-                response indicates which returned items are favorites
-            location (str): when specified with a value of 'personalWorkspace',
-                limits the response to only those items in the user's Workspaces
-            modified_since (str): includes items that are modified on or after the
-                date and time specified
-            scopes (str): comma-separated list of search filters:
-                attachments
-                cellData
-                comments
-                folderNames
-                profileFields
-                reportNames
-                sheetNames
-                sightNames
-                summaryFields
-                templateNames
-                workspaceNames
+            include (str): When set to ``'favoriteFlag'``, response indicates
+                which returned items are favorites.
+            location (str): When set to ``'personalWorkspace'``, limits results
+                to the user's personal workspace.
+            modified_since (datetime): Include only items modified on or after
+                this date/time.
+            scopes (str): Comma-separated list of search scope filters:
+                attachments, cellData, comments, folderNames, profileFields,
+                reportNames, sheetNames, sightNames, summaryFields,
+                templateNames, workspaceNames.
 
         Returns:
-            Union[SearchResult, Error]: The result of the operation, or an Error object if the request fails.
+            Union[SearchResponse, Error]: Search results, or an Error if the request fails.
+
+        Example::
+
+            result = smartsheet_client.Search.search("budget")
+            for item in result.search_results:
+                print(item.object_type, item.text)
         """
         _op = fresh_operation("search")
         _op["method"] = "GET"
@@ -74,29 +85,34 @@ class Search:
         if isinstance(modified_since, datetime):
             _op["query_params"]["modifiedSince"] = modified_since.isoformat()
 
-        expected = "SearchResult"
+        expected = "SearchResponse"
         prepped_request = self._base.prepare_request(_op)
         response = self._base.request(prepped_request, expected, _op)
 
         return response
 
-    def search_sheet(self, sheet_id, query) -> Union[SearchResult, Error]:
-        """Search the specified Sheet for the specified text.
+    def search_sheet(self, sheet_id, query) -> Union[SearchResponse, Error]:
+        """Search within a specific sheet for the specified text.
 
         Args:
-            sheet_id (int): Sheet ID
-            query (str): Text with which to perform the
-                search.
+            sheet_id (int): ID of the sheet to search within.
+            query (str): Text with which to perform the search.
 
         Returns:
-            Union[SearchResult, Error]: The result of the operation, or an Error object if the request fails.
+            Union[SearchResponse, Error]: Search results, or an Error if the request fails.
+
+        Example::
+
+            result = smartsheet_client.Search.search_sheet(1234567890123456, "forecast")
+            for item in result.search_results:
+                print(item.object_type, item.text)
         """
         _op = fresh_operation("search_sheet")
         _op["method"] = "GET"
         _op["path"] = "/search/sheets/" + str(sheet_id)
         _op["query_params"]["query"] = query
 
-        expected = "SearchResult"
+        expected = "SearchResponse"
         prepped_request = self._base.prepare_request(_op)
         response = self._base.request(prepped_request, expected, _op)
 
